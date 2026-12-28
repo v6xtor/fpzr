@@ -1,113 +1,112 @@
-using Microsoft.Maui.ApplicationModel;
-using Microsoft.Maui.Dispatching;
-using Microsoft.Maui.Storage;
-
 namespace PrezaoFree;
 
 public partial class MainPage : ContentPage
 {
-    private readonly IDispatcherTimer _refreshTimer;
+    private const int Total = 3;
+    private const int Duration = 3;
+    private CancellationTokenSource? _run;
+    private int _completed;
 
-    public MainPage()
+    public MainPage() => InitializeComponent();
+
+    private void UpdateCounters()
     {
-        InitializeComponent();
-        _refreshTimer = Dispatcher.CreateTimer();
-        _refreshTimer.Interval = TimeSpan.FromSeconds(1);
-        _refreshTimer.Tick += (_, _) => RefreshStatus();
+        CompletedLabel.Text = $"{_completed} de {Total}";
+        PointsLabel.Text = (_completed * 10).ToString();
     }
 
-    protected override void OnAppearing()
+    private void SetRunning(bool running)
     {
-        base.OnAppearing();
-        RefreshStatus();
-        _refreshTimer.Start();
+        StartButton.IsEnabled = !running;
+        StopButton.IsEnabled = running;
+        ResetButton.IsEnabled = !running;
+        ToolsButton.IsEnabled = !running;
     }
 
-    protected override void OnDisappearing()
+    private void ResetDisplay()
     {
-        _refreshTimer.Stop();
-        base.OnDisappearing();
-    }
-
-    private void RefreshStatus()
-    {
-        var context = Android.App.Application.Context;
-        var enabled = Android.Provider.Settings.Secure.GetString(context.ContentResolver,
-            "enabled_accessibility_services") ?? string.Empty;
-        string service = $"{context.PackageName}/{MonitorAccessibilityService.ServiceName}";
-        string shortService = $"{context.PackageName}/.MonitorAccessibilityService";
-        bool active = enabled.Split(':').Any(x => x == service || x == shortService);
-        StatusLabel.Text = active ? "Serviço habilitado" : "Serviço desabilitado";
-        StatusLabel.TextColor = Color.FromArgb(active ? "#69D79C" : "#FFFFFF");
-        long last = Preferences.Default.Get(MonitorAccessibilityService.LastEventKey, 0L);
-        LastEventLabel.Text = last > 0
-            ? $"Último evento: {DateTimeOffset.FromUnixTimeMilliseconds(last).ToLocalTime():dd/MM HH:mm:ss}"
-            : "Nenhum evento registrado";
-        long deadline = SessionReminder.Deadline;
-        var remaining = TimeSpan.FromMilliseconds(Math.Max(0,
-            deadline - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
-        TimerLabel.Text = deadline == 0 ? "00:00" : remaining.TotalSeconds <= 0
-            ? "Concluído" : $"{(int)remaining.TotalMinutes:00}:{remaining.Seconds:00}";
-    }
-
-    private async void OnAccessibilityClicked(object sender, EventArgs e)
-    {
-        try
-        {
-            var context = Android.App.Application.Context;
-            using var intent = new Android.Content.Intent(Android.Provider.Settings.ActionAccessibilitySettings);
-            intent.AddFlags(Android.Content.ActivityFlags.NewTask);
-            context.StartActivity(intent);
-        }
-        catch (Exception ex) { await DisplayAlertAsync("Acessibilidade", ex.Message, "OK"); }
-    }
-
-    private async void OnOpenClicked(object sender, EventArgs e)
-    {
-        try
-        {
-            var context = Android.App.Application.Context;
-            using var intent = context.PackageManager?.GetLaunchIntentForPackage(MonitorAccessibilityService.TargetPackage);
-            if (intent == null)
-            {
-                await DisplayAlertAsync("Aplicativo não encontrado", "Instale o Prezão Free original.", "OK");
-                return;
-            }
-            intent.AddFlags(Android.Content.ActivityFlags.NewTask);
-            context.StartActivity(intent);
-        }
-        catch (Exception ex) { await DisplayAlertAsync("Não foi possível abrir", ex.Message, "OK"); }
+        _completed = 0;
+        UpdateCounters();
+        PreviewLabel.Text = "Pronto para testar";
+        CountdownLabel.Text = "3 segundos por anúncio";
+        StatusLabel.Text = "Aguardando início";
+        SimulationProgress.Progress = 0;
     }
 
     private async void OnStartClicked(object sender, EventArgs e)
     {
-        if (!int.TryParse(MinutesEntry.Text, out int minutes) || minutes is < 1 or > 120)
-        {
-            await DisplayAlertAsync("Duração inválida", "Escolha de 1 a 120 minutos.", "OK");
-            return;
-        }
+        if (_run != null) return;
+        var run = new CancellationTokenSource();
+        _run = run;
+        ResetDisplay();
+        SetRunning(true);
         try
         {
-            var permission = await Permissions.RequestAsync<Permissions.PostNotifications>();
-            SessionReminder.Start(minutes);
-            ReminderLabel.Text = permission == PermissionStatus.Granted
-                ? "Lembrete programado. O Android pode atrasar a notificação em segundo plano."
-                : "Temporizador iniciado. Permita notificações nas configurações para receber lembretes.";
-            RefreshStatus();
+            while (_completed < Total)
+            {
+                run.Token.ThrowIfCancellationRequested();
+                PreviewLabel.Text = $"Anúncio fictício {_completed + 1}";
+                StatusLabel.Text = "Simulando exibição local";
+                SimulationProgress.Progress = 0;
+                for (int remaining = Duration; remaining > 0; remaining--)
+                {
+                    CountdownLabel.Text = $"Fecha em {remaining}s";
+                    await Task.Delay(TimeSpan.FromSeconds(1), run.Token);
+                    run.Token.ThrowIfCancellationRequested();
+                    SimulationProgress.Progress = (Duration - remaining + 1d) / Duration;
+                }
+                _completed++;
+                UpdateCounters();
+                PreviewLabel.Text = "Anúncio fictício fechado";
+                CountdownLabel.Text = "+10 pontos de teste";
+                StatusLabel.Text = "Fechamento automático simulado";
+                await Task.Delay(400, run.Token);
+            }
+            PreviewLabel.Text = "Simulação concluída";
+            CountdownLabel.Text = "Nenhum anúncio real exibido";
+            StatusLabel.Text = "Todos os testes concluídos";
         }
-        catch (Exception ex) { await DisplayAlertAsync("Temporizador", ex.Message, "OK"); }
+        catch (OperationCanceledException)
+        {
+            PreviewLabel.Text = "Simulação interrompida";
+            CountdownLabel.Text = "Somente testes locais concluídos foram contados";
+            StatusLabel.Text = "Parado";
+        }
+        catch (Exception ex)
+        {
+            Android.Util.Log.Error("FPZR", ex.ToString());
+            PreviewLabel.Text = "Falha na simulação";
+            StatusLabel.Text = "Tente iniciar novamente";
+        }
+        finally
+        {
+            _run = null;
+            run.Dispose();
+            SetRunning(false);
+        }
     }
 
-    private void OnCancelClicked(object sender, EventArgs e)
+    public void StopSimulation() => _run?.Cancel();
+
+    private void OnStopClicked(object sender, EventArgs e) => StopSimulation();
+    private void OnResetClicked(object sender, EventArgs e) { if (_run == null) ResetDisplay(); }
+
+    private async void OnToolsClicked(object sender, EventArgs e)
     {
-        SessionReminder.Stop();
-        RefreshStatus();
-        ReminderLabel.Text = "Temporizador cancelado.";
+        if (_run != null) return;
+        ToolsButton.IsEnabled = false;
+        try { await Navigation.PushAsync(new MonitorPage()); }
+        catch (Exception ex)
+        {
+            Android.Util.Log.Error("FPZR", ex.ToString());
+            await DisplayAlertAsync("Ferramentas", "Não foi possível abrir as ferramentas manuais.", "OK");
+        }
+        finally { ToolsButton.IsEnabled = true; }
     }
 
-    private void OnClearClicked(object sender, EventArgs e)
+    protected override void OnDisappearing()
     {
-        Preferences.Default.Remove(MonitorAccessibilityService.LastEventKey);
-        RefreshStatus();
+        StopSimulation();
+        base.OnDisappearing();
     }
 }

@@ -1,51 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="PrezaoFree.MainPage" BackgroundColor="#101014"
-             Title="Prezao Free Monitor">
+             x:Class="PrezaoFree.MainPage" Title="FPZR Lab"
+             SafeAreaEdges="Container" BackgroundColor="#09090D">
     <ScrollView>
-        <VerticalStackLayout Padding="24,32" Spacing="18">
-            <Label Text="PREZAO FREE" TextColor="White"
-                   FontSize="30" FontAttributes="Bold" />
-            <Label Text="MONITOR • VERSÃO 2.0" TextColor="#FF5263"
-                   FontSize="12" CharacterSpacing="1.5" />
-            <Border BackgroundColor="#1B1B22" Stroke="#5A2028" StrokeThickness="1" Padding="18">
-                <Border.StrokeShape><RoundRectangle CornerRadius="18" /></Border.StrokeShape>
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="Acessibilidade" TextColor="#A5A5B0" FontSize="13" />
-                    <Label x:Name="StatusLabel" Text="Verificando…" TextColor="White"
-                           FontSize="22" FontAttributes="Bold" />
-                    <Label x:Name="LastEventLabel" Text="Nenhum evento registrado"
-                           TextColor="#C8C8D0" FontSize="14" />
-                    <Label Text="Registra somente a última mudança de tela do aplicativo original. Nenhum texto, clique ou recompensa é coletado."
-                           TextColor="#A5A5B0" FontSize="13" />
-                    <Button Text="Configurar acessibilidade" Clicked="OnAccessibilityClicked"
-                            BackgroundColor="#B71C31" TextColor="White" CornerRadius="12" MinimumHeightRequest="50" />
-                    <Button Text="Abrir Prezão Free" Clicked="OnOpenClicked"
-                            BackgroundColor="#303038" TextColor="White" CornerRadius="12" MinimumHeightRequest="50" />
-                </VerticalStackLayout>
-            </Border>
-            <Border BackgroundColor="#1B1B22" Stroke="#34343D" Padding="18">
-                <Border.StrokeShape><RoundRectangle CornerRadius="18" /></Border.StrokeShape>
+        <VerticalStackLayout Padding="22,20,22,30" Spacing="16">
+            <Label Text="FPZR LAB" TextColor="#FF5263" FontSize="12" CharacterSpacing="2" FontAttributes="Bold"/>
+            <Label Text="Simulador de anúncios" TextColor="White" FontSize="30" FontAttributes="Bold"/>
+            <Label Text="Teste local • sem conexão com anúncios reais" TextColor="#B6B6C4" FontSize="14"/>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Border BackgroundColor="#19191F" Stroke="#34343D" StrokeShape="RoundRectangle 16" Padding="14">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="CONCLUÍDOS" TextColor="#B6B6C4" FontSize="11"/>
+                        <Label x:Name="CompletedLabel" Text="0 de 3" TextColor="White" FontSize="25" FontAttributes="Bold"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" BackgroundColor="#19191F" Stroke="#34343D" StrokeShape="RoundRectangle 16" Padding="14">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="PONTOS DE TESTE" TextColor="#B6B6C4" FontSize="11"/>
+                        <Label x:Name="PointsLabel" Text="0" TextColor="#FF5263" FontSize="25" FontAttributes="Bold"/>
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+            <Border BackgroundColor="#17171D" Stroke="#64242F" StrokeShape="RoundRectangle 18" Padding="18">
                 <VerticalStackLayout Spacing="12">
-                    <Label Text="Temporizador manual" TextColor="White" FontSize="19" FontAttributes="Bold" />
-                    <Label x:Name="TimerLabel" Text="00:00" TextColor="#FF5263" FontSize="46"
-                           FontAttributes="Bold" HorizontalOptions="Center" />
-                    <Label Text="Duração (1 a 120 minutos)" TextColor="#C8C8D0" FontSize="13" />
-                    <Entry x:Name="MinutesEntry" Text="5" Keyboard="Numeric" TextColor="White"
-                           BackgroundColor="#292930" Placeholder="Minutos" />
-                    <Button Text="Iniciar temporizador" Clicked="OnStartClicked" BackgroundColor="#B71C31"
-                            TextColor="White" CornerRadius="12" MinimumHeightRequest="50" />
-                    <Button Text="Cancelar" Clicked="OnCancelClicked" BackgroundColor="#303038"
-                            TextColor="White" CornerRadius="12" MinimumHeightRequest="50" />
-                    <Label x:Name="ReminderLabel" Text="O lembrete depende da permissão de notificações e pode atrasar em segundo plano. Não indica que um anúncio terminou."
-                           TextColor="#A5A5B0" FontSize="12" />
+                    <Label Text="PRÉVIA FICTÍCIA" TextColor="#FF5263" FontSize="12" FontAttributes="Bold"/>
+                    <Border BackgroundColor="#260E16" Stroke="#6B2438" StrokeShape="RoundRectangle 12" Padding="18" MinimumHeightRequest="112">
+                        <VerticalStackLayout VerticalOptions="Center" Spacing="6">
+                            <Label x:Name="PreviewLabel" Text="Pronto para testar" TextColor="White" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="Center"/>
+                            <Label x:Name="CountdownLabel" Text="3 segundos por anúncio" TextColor="#E3AEB9" HorizontalTextAlignment="Center"/>
+                        </VerticalStackLayout>
+                    </Border>
+                    <ProgressBar x:Name="SimulationProgress" Progress="0" ProgressColor="#FF5263" BackgroundColor="#34343D"/>
+                    <Label x:Name="StatusLabel" Text="Aguardando início" TextColor="#DBDBE5" FontSize="14"/>
+                    <Button x:Name="StartButton" Text="Iniciar simulação" AutomationId="StartSimulation" Clicked="OnStartClicked" BackgroundColor="#C62341" TextColor="White" CornerRadius="12" MinimumHeightRequest="52" FontAttributes="Bold"/>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button x:Name="StopButton" Text="Parar" Clicked="OnStopClicked" IsEnabled="False" BackgroundColor="#34343D" TextColor="White" CornerRadius="12" MinimumHeightRequest="48"/>
+                        <Button x:Name="ResetButton" Grid.Column="1" Text="Reiniciar" Clicked="OnResetClicked" BackgroundColor="#34343D" TextColor="White" CornerRadius="12" MinimumHeightRequest="48"/>
+                    </Grid>
                 </VerticalStackLayout>
             </Border>
-            <Button Text="Limpar último registro" Clicked="OnClearClicked" BackgroundColor="#303038"
-                    TextColor="White" CornerRadius="12" MinimumHeightRequest="48" />
-            <Label Text="Aplicativo auxiliar independente. Não assiste nem fecha anúncios, não gera moedas e não envia dados."
-                   TextColor="#A5A5B0" FontSize="12" HorizontalTextAlignment="Center" />
+            <Button x:Name="ToolsButton" Text="Ferramentas manuais" Clicked="OnToolsClicked" BackgroundColor="#24242D" TextColor="White" CornerRadius="12" MinimumHeightRequest="48"/>
+            <Label Text="Os pontos são apenas demonstração. Não há recompensas reais. Acessibilidade não é necessária para simular." TextColor="#B6B6C4" FontSize="12"/>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>
