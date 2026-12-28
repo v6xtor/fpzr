@@ -1,43 +1,51 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8"?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="PrezaoFree.MainPage"
-             BackgroundColor="#101014"
+             x:Class="PrezaoFree.MainPage" BackgroundColor="#101014"
              Title="Prezao Free Monitor">
     <ScrollView>
-        <VerticalStackLayout Padding="24" Spacing="18">
-            <Label Text="PREZAO FREE" TextColor="#FFFFFF"
-                   FontSize="28" FontAttributes="Bold" />
-            <Label Text="MONITOR DE ACESSIBILIDADE" TextColor="#E52B3A"
-                   FontSize="12" CharacterSpacing="2" />
-            <Border BackgroundColor="#1B1B22" Stroke="#5A2028"
-                    StrokeThickness="1" Padding="18">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="18" />
-                </Border.StrokeShape>
+        <VerticalStackLayout Padding="24,32" Spacing="18">
+            <Label Text="PREZAO FREE" TextColor="White"
+                   FontSize="30" FontAttributes="Bold" />
+            <Label Text="MONITOR • VERSÃO 2.0" TextColor="#FF5263"
+                   FontSize="12" CharacterSpacing="1.5" />
+            <Border BackgroundColor="#1B1B22" Stroke="#5A2028" StrokeThickness="1" Padding="18">
+                <Border.StrokeShape><RoundRectangle CornerRadius="18" /></Border.StrokeShape>
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="Status do monitor" TextColor="#A5A5B0" FontSize="13" />
-                    <Label x:Name="StatusLabel" Text="Não conectado"
-                           TextColor="#FFFFFF" FontSize="22" FontAttributes="Bold" />
-                    <Label Text="Esta versão apresenta o painel e as informações de estado. Ela não assiste, pula ou fecha anúncios e não simula interações ou recompensas."
-                           TextColor="#C8C8D0" FontSize="13" />
+                    <Label Text="Acessibilidade" TextColor="#A5A5B0" FontSize="13" />
+                    <Label x:Name="StatusLabel" Text="Verificando…" TextColor="White"
+                           FontSize="22" FontAttributes="Bold" />
+                    <Label x:Name="LastEventLabel" Text="Nenhum evento registrado"
+                           TextColor="#C8C8D0" FontSize="14" />
+                    <Label Text="Registra somente a última mudança de tela do aplicativo original. Nenhum texto, clique ou recompensa é coletado."
+                           TextColor="#A5A5B0" FontSize="13" />
+                    <Button Text="Configurar acessibilidade" Clicked="OnAccessibilityClicked"
+                            BackgroundColor="#B71C31" TextColor="White" CornerRadius="12" MinimumHeightRequest="50" />
+                    <Button Text="Abrir Prezão Free" Clicked="OnOpenClicked"
+                            BackgroundColor="#303038" TextColor="White" CornerRadius="12" MinimumHeightRequest="50" />
                 </VerticalStackLayout>
             </Border>
-            <Button Text="Verificar status" Clicked="OnCheckStatusClicked"
-                    BackgroundColor="#E52B3A" TextColor="White"
-                    CornerRadius="12" HeightRequest="52" />
-            <Border BackgroundColor="#1B1B22" Stroke="#34343D"
-                    StrokeThickness="1" Padding="18">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="18" />
-                </Border.StrokeShape>
-                <VerticalStackLayout Spacing="8">
-                    <Label Text="Informações" TextColor="#FFFFFF"
-                           FontSize="17" FontAttributes="Bold" />
-                    <Label Text="Versão 1.0 • Android" TextColor="#A5A5B0" />
-                    <Label Text="Projeto inicial C# / .NET MAUI" TextColor="#A5A5B0" />
+            <Border BackgroundColor="#1B1B22" Stroke="#34343D" Padding="18">
+                <Border.StrokeShape><RoundRectangle CornerRadius="18" /></Border.StrokeShape>
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Temporizador manual" TextColor="White" FontSize="19" FontAttributes="Bold" />
+                    <Label x:Name="TimerLabel" Text="00:00" TextColor="#FF5263" FontSize="46"
+                           FontAttributes="Bold" HorizontalOptions="Center" />
+                    <Label Text="Duração (1 a 120 minutos)" TextColor="#C8C8D0" FontSize="13" />
+                    <Entry x:Name="MinutesEntry" Text="5" Keyboard="Numeric" TextColor="White"
+                           BackgroundColor="#292930" Placeholder="Minutos" />
+                    <Button Text="Iniciar temporizador" Clicked="OnStartClicked" BackgroundColor="#B71C31"
+                            TextColor="White" CornerRadius="12" MinimumHeightRequest="50" />
+                    <Button Text="Cancelar" Clicked="OnCancelClicked" BackgroundColor="#303038"
+                            TextColor="White" CornerRadius="12" MinimumHeightRequest="50" />
+                    <Label x:Name="ReminderLabel" Text="O lembrete depende da permissão de notificações e pode atrasar em segundo plano. Não indica que um anúncio terminou."
+                           TextColor="#A5A5B0" FontSize="12" />
                 </VerticalStackLayout>
             </Border>
+            <Button Text="Limpar último registro" Clicked="OnClearClicked" BackgroundColor="#303038"
+                    TextColor="White" CornerRadius="12" MinimumHeightRequest="48" />
+            <Label Text="Aplicativo auxiliar independente. Não assiste nem fecha anúncios, não gera moedas e não envia dados."
+                   TextColor="#A5A5B0" FontSize="12" HorizontalTextAlignment="Center" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

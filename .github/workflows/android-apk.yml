@@ -2,32 +2,47 @@ name: Prezao Free APK Builder
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 30
     steps:
       - name: Download source
         uses: actions/checkout@v4
-
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - name: Install .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-
       - name: Install Android workload
         run: dotnet workload install maui-android
-
-      - name: Restore
-        run: dotnet restore PrezaoFree.csproj
-
       - name: Compile APK
-        run: dotnet publish PrezaoFree.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk
-
+        run: dotnet publish PrezaoFree.csproj -f net10.0-android -c Release -p:AndroidPackageFormats=apk
+      - name: Verify signed APK and launcher
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="$(find bin/Release -name '*-Signed.apk' -print -quit)"
+          test -n "$apk"
+          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          "$tools/apksigner" verify "$apk"
+          "$tools/aapt" dump badging "$apk" | tee apk-info.txt
+          grep -q 'launchable-activity:' apk-info.txt
+          mkdir -p artifacts
+          cp "$apk" artifacts/PrezaoFree-Monitor-2.0.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: PrezaoFree-APK
-          path: '**/*.apk'
+          path: artifacts/PrezaoFree-Monitor-2.0.apk
           if-no-files-found: error
